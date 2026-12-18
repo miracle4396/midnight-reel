@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="暗处，一段不适合独处时观看的放映。">
+  <title>暗处</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/images/01-corridor-creature.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="experience" id="experience">
+    <section class="gallery" id="gallery" aria-label="恐怖图片放映">
+      <div class="fx fx--glow" aria-hidden="true"></div>
+      <div class="slides" id="slides">
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/01-corridor-creature.png" alt="昏暗的房间里，一个皮肤苍白、身形扭曲的怪物站在走廊中间，双眼发亮。" draggable="false">
+        </figure>
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/02-hair-smile.png" alt="黑发遮住半张脸的女人，瞪大眼睛，咧着布满牙齿的笑嘴。" draggable="false">
+        </figure>
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/03-eye-in-dark.png" alt="黑暗的门缝里，一只布满血丝的眼睛正朝外看。" draggable="false">
+        </figure>
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/04-face-in-door.jpg" alt="从门框后探出的半张苍白人脸，脸上布满黑色污迹。" draggable="false">
+        </figure>
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/05-uniformed-men.jpg" alt="两名制服人员挟着一名浑身是血、面目模糊的人。" draggable="false">
+        </figure>
+        <figure class="slide" aria-hidden="true">
+          <img src="assets/images/06-red-face.jpg" alt="一张通红的、咧着大嘴露出牙齿的恐怖脸孔。" draggable="false">
+        </figure>
+      </div>
+      <div class="fx fx--vignette" aria-hidden="true"></div>
+      <div class="fx fx--scanlines" aria-hidden="true"></div>
+      <div class="fx fx--grain" aria-hidden="true"></div>
+    </section>
+
+    <section class="finale" id="finale" aria-label="结局" hidden>
+      <div class="finale__aura" aria-hidden="true"></div>
+
+      <div class="finale__stage">
+        <div class="finale__drips" id="finaleDrips" aria-hidden="true"></div>
+        <h1 class="finale__word">
+          <span class="finale__text">SB</span>
+        </h1>
+      </div>
+
+      <div class="fx fx--vignette finale__vignette" aria-hidden="true"></div>
+      <div class="fx fx--scanlines finale__scanlines" aria-hidden="true"></div>
+      <div class="fx fx--grain finale__grain" aria-hidden="true"></div>
+
+      <button class="replay" id="replay" type="button" aria-label="再看一次">
+        <span class="replay__mark" aria-hidden="true">↻</span>
+        再看一次
+      </button>
+    </section>
+  </main>
+
+  <audio id="screamTrack" src="assets/audio/scream-reel.mp3" preload="auto"></audio>
+
+  <noscript>
+    <p class="noscript">需要启用 JavaScript 才能观看。</p>
+  </noscript>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

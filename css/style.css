@@ -1,0 +1,693 @@
+/* --------------------------------------------------------------------------
+   暗处 — a small black-screen horror reel
+   -------------------------------------------------------------------------- */
+
+:root {
+  --ink: #000;
+  --blood: #b10b0b;
+  --blood-deep: #520000;
+  --ash: #e4d9d2;
+  --slide-duration: 3000ms;
+  --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --display: "Arial Black", "Impact", "Haettenschweiler", "Franklin Gothic Heavy", "Noto Sans SC", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #000;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+  color: var(--ash);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible {
+  outline: 1px solid rgba(255, 102, 96, 0.55);
+  outline-offset: 4px;
+}
+
+body.is-slides {
+  cursor: none;
+}
+
+.experience {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: #000;
+  color: #b71919;
+  font-family: var(--serif);
+  letter-spacing: 0.18em;
+}
+
+/* --------------------------------------------------------------------------
+   Slideshow
+   -------------------------------------------------------------------------- */
+
+.gallery {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+.slides {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.slide img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100vw;
+  max-height: 100vh;
+  max-height: 100dvh;
+  opacity: 0;
+  transform: scale(1.04);
+  transform-origin: 50% 50%;
+  filter: blur(10px) brightness(0.48) contrast(1.08) saturate(0.75);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: opacity, transform, filter, background-color;
+  backface-visibility: hidden;
+}
+
+.slide.is-active img {
+  animation: photoAppear var(--slide-duration) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.slide:nth-child(3) img {
+  background-color: #000;
+}
+
+/* Film treatment, layered above and below the photographs. */
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fx--glow {
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(88, 0, 0, 0.2), transparent 65%);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.fx--vignette {
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 50%, transparent 41%, rgba(0, 0, 0, 0.32) 76%, rgba(0, 0, 0, 0.8) 100%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.fx--scanlines {
+  z-index: 4;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.22) 0,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0;
+  mix-blend-mode: multiply;
+  transition: opacity 0.5s ease;
+}
+
+.fx--grain {
+  z-index: 5;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  background-image: url("../assets/images/grain.png");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  animation: grainShift 0.44s steps(1, end) infinite;
+}
+
+/* The space before the first photograph stays almost pure black. */
+.gallery.has-image .fx--glow {
+  opacity: 1;
+}
+
+.gallery.has-image .fx--vignette {
+  opacity: 1;
+}
+
+.gallery.has-image .fx--scanlines {
+  opacity: 0.42;
+}
+
+.gallery.has-image .fx--grain {
+  opacity: 0.42;
+}
+
+/* --------------------------------------------------------------------------
+   Finale
+   -------------------------------------------------------------------------- */
+
+.finale {
+  --word-size: clamp(8rem, 50vw, 42rem);
+  --word-size: clamp(8rem, min(50vw, 62vh), 42rem);
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+.finale__aura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(164, 11, 11, 0.44) 0%, rgba(101, 0, 0, 0.25) 19%, rgba(45, 0, 0, 0.14) 41%, transparent 66%),
+    radial-gradient(ellipse at 50% 112%, rgba(109, 0, 0, 0.34), transparent 56%),
+    #000;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.finale__stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin-top: -3vh;
+  font-size: var(--word-size);
+  line-height: 0.82;
+  pointer-events: none;
+}
+
+.finale__drips {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.finale__word {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1em;
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.finale__text {
+  display: inline-block;
+  color: transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #ff3c30 0%, #d20a0a 17%, #a10505 43%, #740000 66%, #480000 84%, #270000 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.006em rgba(255, 128, 115, 0.22);
+  filter:
+    drop-shadow(0 0.024em 0 rgba(32, 0, 0, 0.96))
+    drop-shadow(0 0.054em 0.06em rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 0.07em rgba(255, 14, 14, 0.55));
+}
+
+.drip {
+  position: absolute;
+  top: 46%;
+  left: var(--x);
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 999px 999px 999px 999px / 30% 30% 70% 70%;
+  background: linear-gradient(180deg, #8e0404 0%, #b30707 45%, #710000 80%, #360000 100%);
+  box-shadow: inset 0.004em 0 0 rgba(255, 122, 102, 0.22), 0 0.01em 0.02em rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  animation: dripDrop var(--duration) var(--delay) cubic-bezier(0.2, 0.72, 0.25, 1) forwards;
+}
+
+.drip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--w) * 1.45);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #d31515 0%, #940606 42%, #480000 86%);
+  box-shadow: 0 0.01em 0.02em rgba(0, 0, 0, 0.75);
+  transform: translate(-50%, 50%);
+}
+
+.finale__drips::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  bottom: -0.18em;
+  left: 5%;
+  height: 0.2em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(105, 0, 0, 0.62), rgba(50, 0, 0, 0.2) 54%, transparent 76%);
+  filter: blur(0.035em);
+  opacity: 0;
+  transform: scaleX(0);
+  animation: poolSpread 2.7s 0.6s cubic-bezier(0.2, 0.72, 0.25, 1) forwards;
+}
+
+.finale__vignette {
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(20, 0, 0, 0.25) 69%, rgba(0, 0, 0, 0.92) 100%);
+  opacity: 1;
+}
+
+.finale__scanlines {
+  z-index: 4;
+  opacity: 0.35;
+}
+
+.finale__grain {
+  z-index: 5;
+  opacity: 0.38;
+}
+
+/* Reveal choreography */
+.finale.is-visible {
+  animation: finaleQuake 0.54s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.finale.is-visible .finale__aura {
+  animation: auraPulse 2.3s ease-out both;
+}
+
+.finale.is-visible .finale__stage {
+  animation: finaleSlam 0.64s cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+.finale.is-visible .finale__text {
+  animation: bloodFlicker 8.5s 1.9s steps(1, end) infinite;
+}
+
+.replay {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+  left: 50%;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.68em 1.3em;
+  border: 1px solid rgba(191, 37, 37, 0.24);
+  border-radius: 2px;
+  background: rgba(2, 0, 0, 0.56);
+  color: rgba(228, 188, 188, 0.62);
+  font-family: var(--serif);
+  font-size: clamp(0.66rem, 1.25vw, 0.8rem);
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transition:
+    opacity 0.9s ease,
+    visibility 0.9s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.finale.is-settled .replay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.replay:hover,
+.replay:focus-visible {
+  background: rgba(20, 0, 0, 0.78);
+  border-color: rgba(222, 54, 54, 0.62);
+  color: #ffd6d6;
+  box-shadow: 0 0 1.5rem rgba(145, 0, 0, 0.38), inset 0 0 1rem rgba(145, 0, 0, 0.12);
+}
+
+.replay__mark {
+  font-family: var(--sans);
+  font-size: 1.05em;
+  letter-spacing: 0;
+  line-height: 1;
+  transition: transform 0.5s ease;
+}
+
+.replay:hover .replay__mark {
+  transform: rotate(-180deg);
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+@keyframes photoAppear {
+  0% {
+    opacity: 0;
+    transform: scale(1.045);
+    filter: blur(11px) brightness(0.42) contrast(1.1) saturate(0.6);
+  }
+  11% {
+    opacity: 1;
+    transform: scale(1.018);
+    filter: blur(0) brightness(1.01) contrast(1.06) saturate(0.92);
+  }
+  87% {
+    opacity: 1;
+    transform: scale(1.006);
+    filter: blur(0) brightness(0.98) contrast(1.06) saturate(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+    filter: blur(0) brightness(0.5) contrast(1.08) saturate(0.75);
+  }
+}
+
+@keyframes grainShift {
+  0% {
+    background-position: 0 0;
+  }
+  17% {
+    background-position: -73px 41px;
+  }
+  34% {
+    background-position: 96px -67px;
+  }
+  51% {
+    background-position: -38px -88px;
+  }
+  68% {
+    background-position: 64px 83px;
+  }
+  85% {
+    background-position: -104px -19px;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes finaleQuake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  8% {
+    transform: translate(-8px, 4px) rotate(-0.18deg);
+  }
+  18% {
+    transform: translate(7px, -5px) rotate(0.14deg);
+  }
+  29% {
+    transform: translate(-6px, 3px) rotate(-0.1deg);
+  }
+  40% {
+    transform: translate(5px, 4px) rotate(0.08deg);
+  }
+  51% {
+    transform: translate(-4px, -2px) rotate(0deg);
+  }
+  63% {
+    transform: translate(3px, 2px) rotate(0deg);
+  }
+  76% {
+    transform: translate(-2px, 0) rotate(0deg);
+  }
+}
+
+@keyframes auraPulse {
+  0% {
+    opacity: 0.12;
+    transform: scale(0.72);
+  }
+  24% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+}
+
+@keyframes finaleSlam {
+  0% {
+    opacity: 0;
+    filter: blur(22px) brightness(2.2);
+    transform: scale(1.9) rotate(-1.4deg);
+  }
+  34% {
+    opacity: 1;
+    filter: blur(5px) brightness(1.28);
+  }
+  68% {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: scale(0.972) rotate(0.25deg);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes dripDrop {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  8% {
+    opacity: 1;
+  }
+  57% {
+    opacity: 1;
+    transform: scaleY(1.07);
+  }
+  70% {
+    transform: scaleY(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes poolSpread {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bloodFlicker {
+  0%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.68;
+  }
+  86% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 0.88;
+  }
+  92% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.78;
+  }
+  97% {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive details
+   -------------------------------------------------------------------------- */
+
+@media (max-aspect-ratio: 3 / 4) {
+  .finale__stage {
+    margin-top: -5vh;
+  }
+
+  .replay {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.6rem);
+    letter-spacing: 0.24em;
+  }
+}
+
+@media (max-height: 520px) {
+  .replay {
+    padding: 0.5em 1em;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.8rem);
+  }
+}
+
+/* Free public hosting adds a small pill in the bottom-right corner. Keep the
+   replay control clear of it on narrow screens. */
+@media (max-width: 640px) {
+  .replay {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: keep the reel and the reveal, remove the theatrics
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .slide img {
+    opacity: 0;
+  }
+
+  .slide.is-active img {
+    opacity: 1;
+    animation: none !important;
+    filter: brightness(0.96) contrast(1.06) saturate(0.9);
+    transform: none;
+  }
+
+  .fx--grain {
+    animation: none !important;
+  }
+
+  .drip {
+    opacity: 1;
+    animation: none !important;
+    transform: scaleY(1);
+  }
+
+  .finale__drips::after {
+    opacity: 1;
+    animation: none !important;
+    transform: scaleX(1);
+  }
+
+  .finale__stage,
+  .finale__aura,
+  .finale__text {
+    animation: none !important;
+  }
+
+  .finale__stage {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .finale__aura {
+    opacity: 0.82;
+  }
+
+  .finale__text {
+    opacity: 1;
+  }
+
+  .replay {
+    transition: none !important;
+  }
+}
