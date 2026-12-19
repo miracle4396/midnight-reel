@@ -88,13 +88,19 @@
     if (duration <= 0) {
       return false;
     }
-    const elapsed = elapsedSeconds();
-    // Do not start at the very end of the track; that would only play a fade.
+    let elapsed = elapsedSeconds();
     if (elapsed >= duration - 1.25) {
-      return false;
+      // If the visitor only unlocks audio during the finale, replay the final
+      // slam instead of starting inside the fade-out or restarting from zero.
+      const finaleCue = (TIMING.intro + slides.length * TIMING.slide + TIMING.closing) / 1000;
+      if (phase === "finale" && finaleCue < duration - 0.5) {
+        elapsed = finaleCue;
+      } else {
+        return false;
+      }
     }
     try {
-      screamTrack.currentTime = Math.min(elapsed, Math.max(0, duration - 0.05));
+      screamTrack.currentTime = Math.min(Math.max(0, elapsed), Math.max(0, duration - 0.05));
       return true;
     } catch {
       return false;
@@ -103,16 +109,18 @@
 
   // Start the scream track as close as possible to the reel's current time.
   // Browsers that refuse autoplay simply stay silent; there is no visible
-  // prompt. The first tap, click or key press retries from the right moment.
+  // prompt. The first tap, click, touch or key press retries from the right
+  // moment. touchend/click matter for mobile Safari, which is stricter than
+  // desktop Chrome about which events unlock media playback.
   function startTrackFromTimeline() {
-    if (!screamTrack || !screamTrack.paused) {
-      trackSynced = true;
+    if (!screamTrack || screamTrack.ended) {
+      return;
+    }
+    if (trackSynced && !screamTrack.paused) {
       return;
     }
 
-    if (!trackSynced) {
-      seekTrackToTimeline();
-    }
+    seekTrackToTimeline();
 
     const attempt = ++trackStartAttempt;
     let playResult;
@@ -136,9 +144,10 @@
         if (!trackSynced) {
           const elapsed = elapsedSeconds();
           const current = screamTrack.currentTime || 0;
-          // If the file loaded late, jump to where the reel currently is so
-          // the final scream stays aligned with the SB reveal.
-          if (elapsed > 0.35 && Math.abs(current - elapsed) > 0.3) {
+          // If the file loaded late during the slideshow, jump to where the
+          // reel currently is so the final scream stays aligned. During the
+          // finale we deliberately start at the final scream cue, so leave it.
+          if (phase !== "finale" && elapsed > 0.35 && Math.abs(current - elapsed) > 0.3) {
             seekTrackToTimeline();
           }
           trackSynced = true;
@@ -192,10 +201,11 @@
     if (!screamTrack || screamTrack.ended) {
       return;
     }
-    if (screamTrack.paused) {
+    // Do not trust paused===false while the first play() promise is still
+    // pending: Safari can leave the element in that state after refusing an
+    // autoplay attempt. Retry for every gesture until playback really starts.
+    if (!trackSynced || screamTrack.paused) {
       startTrackFromTimeline();
-    } else {
-      trackSynced = true;
     }
   }
 
@@ -333,8 +343,12 @@
 
   // The reel always starts by itself. Audio is attempted immediately; if the
   // browser blocks autoplay, the first interaction starts it from the current
-  // point in the reel, with no popup or hint shown.
+  // point in the reel, with no popup or hint shown. The extra touchend/click
+  // listeners are for mobile Safari and in-app browsers that only count
+  // completed taps as a media-unlocking gesture.
   window.addEventListener("pointerdown", unlockSoundOnInteraction, { capture: true, passive: true });
+  window.addEventListener("touchend", unlockSoundOnInteraction, { capture: true, passive: true });
+  window.addEventListener("click", unlockSoundOnInteraction, { capture: true, passive: true });
   window.addEventListener("keydown", unlockSoundOnInteraction, { capture: true });
 
   startExperience();
